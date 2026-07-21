@@ -164,6 +164,7 @@ class Base extends Root {
 	const O_OPTM_EMOJI_RM                = 'optm-emoji_rm';
 	const O_OPTM_NOSCRIPT_RM             = 'optm-noscript_rm';
 	const O_OPTM_GGFONTS_ASYNC           = 'optm-ggfonts_async';
+	const O_OPTM_GGFONTS_ASYNC_NATIVE    = 'optm-ggfonts_async_native';
 	const O_OPTM_EXC_ROLES               = 'optm-exc_roles';
 	const O_OPTM_CCSS_CON                = 'optm-ccss_con';
 	const O_OPTM_JS_DEFER_EXC            = 'optm-js_defer_exc';
@@ -468,6 +469,7 @@ class Base extends Root {
 		self::O_OPTM_EMOJI_RM => false,
 		self::O_OPTM_NOSCRIPT_RM => false,
 		self::O_OPTM_GGFONTS_ASYNC => false,
+		self::O_OPTM_GGFONTS_ASYNC_NATIVE => false,
 		self::O_OPTM_EXC_ROLES => [],
 		self::O_OPTM_CCSS_CON => '',
 		self::O_OPTM_JS_DEFER_EXC => [],

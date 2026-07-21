@@ -68,6 +68,8 @@
 
 ["optm-ggfonts_async",false]
 
+["optm-ggfonts_async_native",false]
+
 ["optm-dns_prefetch_ctrl",true]
 
 ["optm-guest_only",true]

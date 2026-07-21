@@ -34,6 +34,7 @@ class Optimize extends Base {
 	private $cfg_js_defer;
 	private $cfg_js_defer_exc = false;
 	private $cfg_ggfonts_async;
+	private $cfg_ggfonts_async_native;
 	private $_conf_css_font_display;
 	private $cfg_ggfonts_rm;
 
@@ -290,6 +291,7 @@ class Optimize extends Base {
 		$this->cfg_js_comb            = defined('LITESPEED_GUEST_OPTM') || $this->conf(self::O_OPTM_JS_COMB);
 		$this->cfg_ggfonts_rm         = defined('LITESPEED_GUEST_OPTM') || $this->conf(self::O_OPTM_GGFONTS_RM);
 		$this->cfg_ggfonts_async      = !defined('LITESPEED_GUEST_OPTM') && $this->conf(self::O_OPTM_GGFONTS_ASYNC); // forced rm already
+		$this->cfg_ggfonts_async_native = $this->cfg_ggfonts_async && $this->conf(self::O_OPTM_GGFONTS_ASYNC_NATIVE);
 		$this->_conf_css_font_display = !defined('LITESPEED_GUEST_OPTM') && $this->conf(self::O_OPTM_CSS_FONT_DISPLAY);
 
 		if (!$this->cls('Router')->can_optm()) {
@@ -598,6 +600,27 @@ class Optimize extends Base {
 		self::debug2('google fonts async found: ', $this->_ggfonts_urls);
 
 		$this->html_head_early .= '<link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />';
+
+		/**
+		 * Native mode: font links were kept in the buffer and converted to the preload/onload pattern in _parse_css(),
+		 * so no Web Font Loader is needed. Preconnect to the CSS origin too, since the CSS fetch itself is now async.
+		 *
+		 * @since 7.9
+		 */
+		if ($this->cfg_ggfonts_async_native) {
+			$this->html_head_early .= '<link rel="preconnect" href="https://fonts.googleapis.com/" />';
+
+			// Ensure the css async onload polyfill lib is present when Load CSS Asynchronously didn't inject it already
+			if (!$this->cfg_css_async) {
+				if ($this->conf(self::O_OPTM_CSS_ASYNC_INLINE)) {
+					$this->html_head .= $this->_build_js_inline(File::read(LSCWP_DIR . self::LIB_FILE_CSS_ASYNC), true);
+				} else {
+					$this->html_head .= $this->_build_js_tag(LSWCP_PLUGIN_URL . self::LIB_FILE_CSS_ASYNC);
+				}
+			}
+
+			return;
+		}
 
 		/**
 		 * Append fonts
@@ -1121,9 +1144,26 @@ class Optimize extends Base {
 						$this->_ggfonts_urls[] = $attrs['href'];
 					}
 
-					if ($this->cfg_ggfonts_rm || $this->cfg_ggfonts_async) {
+					if ($this->cfg_ggfonts_rm) {
 						self::debug('rm css snippet [Google fonts] ' . $attrs['href']);
 						$this->content = str_replace($match[0], '', $this->content);
+
+						continue;
+					}
+
+					if ($this->cfg_ggfonts_async) {
+						// Native mode: keep the link (v1 or css2) untouched and load it via the preload/onload pattern
+						if ($this->cfg_ggfonts_async_native) {
+							$snippet = $this->_async_css($match[0]);
+							if ($snippet != $match[0]) {
+								self::debug('native async css snippet [Google fonts] ' . $attrs['href']);
+								$this->content = str_replace($match[0], $snippet, $this->content);
+							}
+						} else {
+							// Legacy mode: remove the link and load via Web Font Loader (v1 API only)
+							self::debug('rm css snippet [Google fonts] ' . $attrs['href']);
+							$this->content = str_replace($match[0], '', $this->content);
+						}
 
 						continue;
 					}

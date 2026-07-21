@@ -181,6 +181,7 @@ class Lang extends Base {
 			self::O_OPTM_JS_EXC         => __( 'JS Excludes', 'litespeed-cache' ),
 			self::O_OPTM_QS_RM          => __( 'Remove Query Strings', 'litespeed-cache' ),
 			self::O_OPTM_GGFONTS_ASYNC  => __( 'Load Google Fonts Asynchronously', 'litespeed-cache' ),
+			self::O_OPTM_GGFONTS_ASYNC_NATIVE => __( 'Native Google Fonts Async', 'litespeed-cache' ),
 			self::O_OPTM_GGFONTS_RM     => __( 'Remove Google Fonts', 'litespeed-cache' ),
 			self::O_OPTM_CCSS_CON       => __( 'Critical CSS Rules', 'litespeed-cache' ),
 			self::O_OPTM_CCSS_SEP_POSTTYPE => __( 'Separate CCSS Cache Post Types', 'litespeed-cache' ),

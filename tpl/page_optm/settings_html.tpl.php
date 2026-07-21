@@ -151,6 +151,21 @@ defined( 'WPINC' ) || exit;
 		</tr>
 
 		<tr>
+			<th class="litespeed-padding-left">
+				<?php $option_id = Base::O_OPTM_GGFONTS_ASYNC_NATIVE; ?>
+				<?php $this->title( $option_id ); ?>
+			</th>
+			<td>
+				<?php $this->build_switch( $option_id ); ?>
+				<div class="litespeed-desc">
+					<?php esc_html_e( 'Load Google Fonts CSS with a native preload tag instead of the Web Font Loader library.', 'litespeed-cache' ); ?>
+					<?php esc_html_e( 'This supports the Google Fonts css2 API (variable fonts), which Web Font Loader cannot load.', 'litespeed-cache' ); ?>
+					<?php printf( esc_html__( 'Only effective when %s is ON.', 'litespeed-cache' ), '<code>' . esc_html( Lang::title( Base::O_OPTM_GGFONTS_ASYNC ) ) . '</code>' ); ?>
+				</div>
+			</td>
+		</tr>
+
+		<tr>
 			<th>
 				<?php $option_id = Base::O_OPTM_GGFONTS_RM; ?>
 				<?php $this->title( $option_id ); ?>
